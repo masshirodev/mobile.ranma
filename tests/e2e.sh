@@ -97,6 +97,29 @@ fi
 T send-keys -t desk 'echo desk3' Enter; sleep 1
 [ "$(P)" = nil ] || fail "desk after nested: profile is $(P)"
 echo "ok   the desk takes it back from a nested phone"
+# The desk's own profile comes back when the phone leaves, not none.
+AC() { $ENV RANMA_SOCKET=$RT/ranma/1.sock $BIN action "$1" >/dev/null 2>&1; sleep "${2:-0.5}"; }
+AC "profile other"
+T send-keys -t phone 'echo phone4' Enter; sleep 1
+[ "$(P)" = mobile ] || fail "phone from other: $(P)"
+T send-keys -t desk 'echo desk4' Enter; sleep 1
+[ "$(P)" = other ] || fail "the desk's profile was not given back: $(P)"
+echo "ok   the desk's profile comes back when the phone leaves"
+# One with a setup: leaving it reloads, and so does a reload while the phone
+# drives; neither forgets it.
+cat >> $W/cfg/init.lua <<'LUA'
+ranma.profile("staged", { set = { layout = "master" }, setup = function() end })
+LUA
+AC reload_config 1; AC "profile staged" 1
+[ "$(P)" = staged ] || fail "staged did not take: $(P)"
+T send-keys -t phone 'echo phone5' Enter; sleep 1.5
+[ "$(P)" = mobile ] || fail "phone from staged: $(P)"
+AC reload_config 1
+[ "$(P)" = mobile ] || fail "a reload while the phone drives: $(P)"
+T send-keys -t desk 'echo desk5' Enter; sleep 1.5
+[ "$(P)" = staged ] || fail "a profile with a setup was not given back: $(P)"
+echo "ok   a profile with a setup comes back, across a reload"
+AC "profile none"
 echo 'ranma.set { mobile = { follow = false } }' >> $W/cfg/init.lua
 $ENV RANMA_SOCKET=$RT/ranma/1.sock $BIN action reload_config; sleep 1
 [ "$(RL 'return ranma.get("mobile.follow")')" = false ] || fail "the option did not take"

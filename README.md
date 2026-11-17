@@ -73,8 +73,12 @@ Inside another ranma (the phone runs one of its own, and this one is in
 its pane over SSH), the "mobile_nested" profile instead: monocle only. The
 outer ranma already draws the touch toolbar and this one's bar, so a
 second toolbar would only stack under the first.
-When the desk drives again, the profile goes, and only if it is still one
-of these two: a profile something else chose meanwhile (zen's) is left alone.
+When the desk drives again, the profile the phone's replaced comes back
+(yours, `profile = "main"`, not none; kept in ranma.store("mobile"), so a
+reload meanwhile does not lose it), and only if the phone's is still one of
+these two: a profile something else chose meanwhile (zen's) is left alone.
+The store is one per machine, not per server: two servers handing the
+screen to phones at the same moment can give each other's profile back.
 ```
 
 What gives way as the phone's keyboard takes half the screen (the tab strip, then the bar's size, the border, the toolbar's size, the toolbar) is ranma's, not this plugin's: see ranma's `doc/CONFIG.md`, "A mobile view".

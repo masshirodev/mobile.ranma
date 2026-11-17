@@ -30,8 +30,12 @@
 -- its pane over SSH), the "mobile_nested" profile instead: monocle only. The
 -- outer ranma already draws the touch toolbar and this one's bar, so a
 -- second toolbar would only stack under the first.
--- When the desk drives again, the profile goes, and only if it is still one
--- of these two: a profile something else chose meanwhile (zen's) is left alone.
+-- When the desk drives again, the profile the phone's replaced comes back
+-- (yours, `profile = "main"`, not none; kept in ranma.store("mobile"), so a
+-- reload meanwhile does not lose it), and only if the phone's is still one of
+-- these two: a profile something else chose meanwhile (zen's) is left alone.
+-- The store is one per machine, not per server: two servers handing the
+-- screen to phones at the same moment can give each other's profile back.
 --
 -- mobile.follow (default on) is read each time the driver changes, so turning
 -- it off in the settings panel stops the switching from then on. The toolbar
@@ -84,13 +88,33 @@ ranma.profile("mobile_nested", {
   set = { layout = "monocle" },
 })
 
+local function ours(p) return p == "mobile" or p == "mobile_nested" end
+
+-- The profile the phone's replaced, given back when the desk drives again.
+-- In a store, not a local: the Lua state starts over on every reload, and
+-- leaving a profile with a `setup` is one, so a local would forget it on the
+-- very switch it was kept for. false, or nothing kept (the phone came under
+-- an older version of this plugin), is none.
+local store = ranma.store("mobile")
+
+local function back()
+  local p = store:get("before")
+  store:set("before", nil)
+  -- A profile a reload has since taken away is no profile at all.
+  if not (p and pcall(ranma.use_profile, p)) then ranma.use_profile(nil) end
+end
+
 ranma.on("driver_change", function(c)
   if not ranma.get("mobile.follow") then return end
   local profile = ranma.state().profile
   local want = c.outer and "mobile_nested" or "mobile"
   if c.mobile then
-    if profile ~= want then ranma.use_profile(want) end
-  elseif profile == "mobile" or profile == "mobile_nested" then
-    ranma.use_profile(nil)
+    if profile ~= want then
+      -- From mobile to mobile_nested is still the phone: keep the desk's.
+      if not ours(profile) then store:set("before", profile or false) end
+      ranma.use_profile(want)
+    end
+  elseif ours(profile) then
+    back()
   end
 end)
