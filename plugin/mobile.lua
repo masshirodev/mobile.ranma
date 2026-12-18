@@ -23,6 +23,14 @@
 --     ⌨ keys    open the phone's keyboard, which a tap on a pane does not
 --               while ranma takes the mouse (`send esc` before ranma has the
 --               keyboard action)
+--     ⇡ send    pick a file on the phone (Android's picker) and upload it
+--               into the focused pane's ssh (`paste_image`; the phone's
+--               ranma needs `paste.image_command`, see ranma's CONFIG.md,
+--               "Picking a file on Android")
+--     ⇣ get     Ctrl for the next tap: tap a path and openpath lists what
+--               to do with it, "download to this desktop" among them
+--               (needs a ranma with `latch.tap`; without it the button is
+--               not there)
 --     ⊞ spaces  the workspace switcher
 --     ✕ close   close the pane
 --   Past what fits, the last button becomes ⋯ for the rest.
@@ -59,6 +67,7 @@ ranma.option("mobile.follow", {
 -- "ctrl" } and { "⎋", "send esc", text = "esc" } are the two to add.
 local keyboard = ranma.has and ranma.has("action.keyboard")
 local target = ranma.has and ranma.has("action.toolbar_target")
+local latch_tap = ranma.has and ranma.has("latch.tap")
 local buttons = {
   { "≡", "pane_menu", text = "menu" },
   { "+", "new_pane", text = "new" },
@@ -66,9 +75,13 @@ local buttons = {
   { "▶", "focus next", text = "next" },
   { "◆", "leader", text = "leader" },
   keyboard and { "⌨", "keyboard", text = "keys" } or { "⎋", "send esc", text = "esc" },
+  { "⇡", "paste_image", text = "send" },
   { "⊞", "workspace_switcher", text = "spaces" },
   { "✕", "close_pane", text = "close" },
 }
+-- Files the other way: a latched Ctrl that goes with the next tap, so a tap
+-- on a path is openpath's ctrl+click, its list on a touch screen.
+if latch_tap then table.insert(buttons, 8, { "⇣", "latch ctrl", text = "get" }) end
 -- Its text is ranma's: "inner" or "here", for where the buttons act now.
 if target then table.insert(buttons, 1, { "⇅", "toolbar_target" }) end
 ranma.toolbar("touch", {

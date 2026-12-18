@@ -39,6 +39,14 @@ want="≡.*$key.*✕"
 [ "$(RL 'return ranma.has("action.toolbar_target")')" = true ] && want="⇅.*≡.*$key.*⋯"
 T capture-pane -p -t phone | grep -q "$want" || fail "the touch toolbar, with $key, is not on the phone"
 echo "ok   the phone takes the drive: mobile profile, touch toolbar with $key"
+# The file buttons: ⇡ always, ⇣ where a latch goes with a tap. Wide enough
+# that nothing folds into ⋯, then back to the phone's width.
+files="⇡"
+[ "$(RL 'return ranma.has("latch.tap")')" = true ] && files="⇡.*⇣"
+T resize-window -t phone -x 140 -y 34; sleep 1.5
+T capture-pane -p -t phone | grep -q "$files.*⊞" || fail "the file buttons ($files) are not on the phone"
+T resize-window -t phone -x 52 -y 34; sleep 1.5
+echo "ok   the file buttons: $files"
 T send-keys -t desk 'echo desk' Enter; sleep 1
 [ "$(P)" = nil ] || fail "desk driving: profile is $(P)"
 echo "ok   the desk takes it back: profile gone"

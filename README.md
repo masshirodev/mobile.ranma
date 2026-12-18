@@ -18,7 +18,7 @@ Or by hand, as ranma loads any package under `pack/*/start/`:
 git clone https://github.com/masshirodev/mobile.ranma ~/.config/ranma/pack/plugins/start/mobile.ranma
 ```
 
-Needs ranma 0.3.0 or newer. The keyboard button needs the `keyboard` action (`ranma.has("action.keyboard")`); before it, that slot sends Esc.
+Needs ranma 0.3.0 or newer. The keyboard button needs the `keyboard` action (`ranma.has("action.keyboard")`); before it, that slot sends Esc. The ⇣ button needs a ranma whose latches go with a tap (`ranma.has("latch.tap")`), and is left out before it; what a tap on a path then offers is openpath.ranma's list, so the ranma the path is in needs openpath. The ⇡ button opens a file picker only where the phone's ranma has one (`paste.image_command`).
 
 ### Not wanted
 
@@ -66,6 +66,14 @@ Termux's ~/.ssh/config with AcceptEnv RANMA_* in the far sshd, or
     ⌨ keys    open the phone's keyboard, which a tap on a pane does not
               while ranma takes the mouse (`send esc` before ranma has the
               keyboard action)
+    ⇡ send    pick a file on the phone (Android's picker) and upload it
+              into the focused pane's ssh (`paste_image`; the phone's
+              ranma needs `paste.image_command`, see ranma's CONFIG.md,
+              "Picking a file on Android")
+    ⇣ get     Ctrl for the next tap: tap a path and openpath lists what
+              to do with it, "download to this desktop" among them
+              (needs a ranma with `latch.tap`; without it the button is
+              not there)
     ⊞ spaces  the workspace switcher
     ✕ close   close the pane
   Past what fits, the last button becomes ⋯ for the rest.
