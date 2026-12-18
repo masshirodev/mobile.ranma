@@ -107,7 +107,17 @@ ranma.bind("P", "profile mobile")   -- `profile none` goes back
 
 ## Making it yours
 
-`init.lua` loads after plugins, and a second `ranma.toolbar("touch", ...)` or `ranma.profile("mobile", ...)` replaces the first. So the buttons are yours to change by defining the toolbar again, whole:
+A second `ranma.toolbar("touch", ...)` or `ranma.profile("mobile", ...)` replaces the first, so the buttons are yours to change by defining the toolbar again, whole, **after this plugin has loaded**. hako loads it when `require("hako").setup(...)` runs. In an `init.lua` that calls `setup` itself, that is anywhere after the call. In one that doesn't, ranma runs its default setup *after* `init.lua`, and this plugin's toolbar would replace yours. So call the same setup first:
+
+```lua
+require("hako").setup({
+  "masshirodev/hako.ranma",
+  { "masshirodev/mobile.ranma", install = true },
+  { import = "plugins" },
+})
+```
+
+Then the toolbar:
 
 ```lua
 ranma.toolbar("touch", {

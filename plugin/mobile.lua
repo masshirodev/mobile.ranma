@@ -50,8 +50,12 @@
 -- and the profile stay defined either way, for a bind of your own:
 --   ranma.bind("P", "profile mobile")   -- and `profile none` to go back
 --
--- Your own ranma.toolbar("touch", ...) or ranma.profile("mobile", ...) in
--- init.lua replaces this one's, since init.lua loads after plugins.
+-- Your own ranma.toolbar("touch", ...) or ranma.profile("mobile", ...)
+-- replaces this one's when it runs after this plugin has loaded: in init.lua
+-- after its own require("hako").setup(...). ranma's default setup (an
+-- init.lua that never calls setup) runs after init.lua, so there a toolbar
+-- in init.lua is replaced by this one; call the setup first (README.md,
+-- "Making it yours").
 --
 -- ranma's plugin API: https://github.com/masshirodev/ranma/blob/main/doc/CONFIG.md
 -- ("A mobile view", "Profiles", "Toolbars").
